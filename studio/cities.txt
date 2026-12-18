@@ -1,0 +1,15 @@
+casablanca|Casablanca|الدار البيضاء|Comparer les quartiers de recherche et rattacher chaque visite à une annonce immobilière.|Compare neighbourhoods and link each viewing to a property.|قارن الأحياء واربط الزيارة بالعقار.
+rabat|Rabat|الرباط|Distinguer les rendez-vous au cabinet des consultations à distance pour les clients de Salé.|Separate office appointments and remote sessions for clients in Salé.|ميز بين مواعيد المكتب واللقاءات عن بعد لعملاء سلا.
+marrakech|Marrakech|مراكش|Joindre à la réservation du riad un itinéraire piéton depuis la porte de la médina choisie.|Attach walking directions from the selected medina gate to each riad booking.|أرفق حجز الرياض بمسار من باب المدينة المختار.
+tanger|Tanger|طنجة|Proposer des points de retrait distincts à la gare et au port pour les locations de voitures.|Offer separate train station and port pickup for rentals.|وفر تسليم السيارة في المحطة أو الميناء.
+agadir|Agadir|أكادير|Indiquer si la navette du cours de surf dessert aussi Taghazout et à quel tarif.|Specify whether surf transfers include Taghazout and at what price.|وضح ثمن نقل المتدربين إلى تغازوت.
+fes|Fès|فاس|Présenter le travail des artisans en vidéo et préciser les délais de fabrication avant paiement.|Show artisans at work and list production times before payment.|اعرض عمل الحرفيين ومدة التصنيع قبل الدفع.
+meknes|Meknès|مكناس|Distinguer les commandes de produits du terroir en gros des achats au détail.|Separate local produce wholesale and retail enquiries.|افصل طلبات الجملة عن التقسيط للمنتجات المحلية.
+oujda|Oujda|وجدة|Pour une école, centraliser les dates de visite et les demandes d’inscription par niveau.|Group school tours and enrolment by grade.|رتب زيارات المدرسة والتسجيل حسب المستوى.
+tetouan|Tétouan|تطوان|Distinguer sur une carte les locations en ville des séjours à Martil.|Map city rentals separately from Martil stays.|ميز السكن في المدينة عن الإقامة بمرتيل.
+el-jadida|El Jadida|الجديدة|Afficher séparément les disponibilités des séjours en ville et à Sidi Bouzid.|Separate city and Sidi Bouzid availability.|افصل التوفر في المدينة عن سيدي بوزيد.
+kenitra|Kénitra|القنيطرة|Préciser les zones de livraison jusqu’à Mehdia avant le choix du créneau.|Show delivery zones up to Mehdia before scheduling.|حدد التوصيل حتى المهدية قبل اختيار الموعد.
+mohammedia|Mohammedia|المحمدية|Chiffrer les déplacements vers Casablanca séparément des interventions en ville.|Quote Casablanca travel separately from local work.|افصل تكلفة التنقل للدار البيضاء.
+essaouira|Essaouira|الصويرة|Pour les sports nautiques, proposer un report selon les conditions météo.|Offer weather-based rescheduling for water sports.|اقترح تغيير موعد الرياضات البحرية حسب الطقس.
+nador|Nador|الناظور|Permettre de préparer une visite de bien depuis l’étranger par appel vidéo.|Let overseas buyers arrange a video viewing.|وفر زيارة العقار بالفيديو للمقيمين بالخارج.
+safi|Safi|آسفي|Expliquer l’emballage des céramiques et calculer les frais selon le poids du colis.|Show ceramic packaging and price shipping by weight.|اشرح تغليف الخزف واحسب الشحن حسب الوزن.

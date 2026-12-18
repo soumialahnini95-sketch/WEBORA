@@ -1,0 +1,15 @@
+{
+  "live": false,
+  "api": "https://lmhlulywsdmkbgytpkvv.supabase.co",
+  "key": "sb_publishable_s65ENVbE_FKdxVWDAfNwmg_CnCOZEnM",
+  "prices": [
+    999,
+    2900,
+    null
+  ],
+  "extras": {},
+  "gtm": "GTM-NV7XSDJW",
+  "phone": "212669026210",
+  "psi": "",
+  "overrides": {}
+}
