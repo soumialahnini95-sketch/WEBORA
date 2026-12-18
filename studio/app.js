@@ -28,7 +28,7 @@ if(motion){
 all('[data-filter]').forEach(b=>b.onclick=()=>{all('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));projects.forEach(x=>x.hidden=!!b.dataset.filter&&x.dataset.cat!==b.dataset.filter);$('.deck').scrollLeft=0})
 const compare=$('.compare input')
 compare.oninput=()=>$('.old').style.clipPath='inset(0 '+(100-compare.value)+'% 0 0)'
-$('#sector').onchange=()=>{all('.compare b').forEach(x=>x.textContent=$('#sector').value);$('.old strong').textContent=T('Bienvenue sur notre site|Welcome to our site|مرحبا بكم');$('.new strong').textContent=T('Votre prochaine visite,Réservez votre sourire,Choisissez votre créneau,À votre table,Une chambre pour vous,Au cœur du riad,Prenez la route,Votre prochaine escale|Your next viewing,Book your smile,Pick a time,At your table,A room for you,Inside the riad,Hit the road,Your next stay|زيارتكم القادمة,ابتسامتك,اختر الموعد,مائدتك,غرفتك,في الرياض,رحلتك,إقامتك').split(',')[$('#sector').selectedIndex]||$('#sector').value;$('.new span').textContent=T('Découvrir les disponibilités|Check availability|تحقق من التوفر')+' ↗';$('.new').style.filter='hue-rotate('+$('#sector').selectedIndex*19+'deg)'}
+$('#sector').onchange=()=>{all('.compare b').forEach(x=>x.textContent=$('#sector').value);$('.old strong').textContent=T('Bienvenue sur notre site|Welcome to our site|مرحبا بكم');$('.new strong').textContent=T('Votre prochaine visite,Réservez votre sourire,Choisissez votre créneau,À votre table,Une chambre pour vous,Au cœur du riad,Prenez la route,Votre prochaine escale|Your next viewing,Book your smile,Pick a time,At your table,A room for you,Inside the riad,Hit the road,Your next stay|زيارتكم القادمة,ابتسامتك,اختر الموعد,مائدتك,غرفتك,في الرياض,رحلتك,إقامتك').split(',')[$('#sector').selectedIndex]||$('#sector').value;$('.new span').textContent=T('Découvrir les disponibilités|Check availability|تحقق من التوفر')+' ↗';$('.new').style.filter='none'}
 $('#sector').onchange()
 let obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){track('view_'+e.target.id);obs.unobserve(e.target)}}));['prices','work'].forEach(x=>obs.observe($('#'+x)))
 const f=$('#lead'),fields=all('fieldset'),btn=$('#forward'),status=$('#status'),params=new URLSearchParams(location.search)
@@ -74,7 +74,7 @@ $('#speed').onsubmit=async e=>{
 }
 if($('#sector')){
  const sector=$('#sector'),prev=sector.onchange
- sector.onchange=()=>{prev();const i=sector.selectedIndex;const card=[1,2,2,0,0,0,4,0,3,3,5,3,3,3,4,0][i];$('.new').style.backgroundImage='linear-gradient(95deg,#071426ee,#10214666),url("'+$('.deck').children[card].querySelector('img').src+'")'}
+ sector.onchange=()=>{prev();const i=sector.selectedIndex;const card=[1,2,2,0,0,0,4,0,3,3,5,3,3,3,4,0][i];$('.new').style.backgroundImage='linear-gradient(95deg,#102e27ee,#10292166),url("'+$('.deck').children[card].querySelector('img').src+'")'}
  sector.onchange()
  const topic=new URLSearchParams(location.search).get('topic')
  if(topic){const s=all('#about details')[0].querySelectorAll('a');[...s].forEach((el,i)=>{if(el.href.includes('/'+topic+'/'))$('#lead').elements.sector.selectedIndex=i})}
