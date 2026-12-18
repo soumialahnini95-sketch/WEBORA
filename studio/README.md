@@ -55,3 +55,7 @@ Le bouton de rappel ouvre un formulaire sur chaque page. En mode live, les deman
 Les associations des projets aux services et articles ainsi que les conseils dans les trois langues se modifient dans examples.txt. Les cartes et les liens sont générés par showcase.py.
 
 Le parcours court utilise quick.tpl et quick.js. Le formulaire en six étapes est réservé à la simulation et au devis détaillé. Les exemples par ville sont définis dans local.txt. Exécuter node test-quick.cjs pour vérifier les demandes express.
+
+## Accueil éditorial
+
+La composition de la couverture se trouve dans cover.tpl et les styles dans editorial.css. Les photographies proviennent des projets Caribi Group, Cabinet Laasry et Maison Zayna. La police Playfair Display est fournie avec sa licence. Lancer node test-cover.cjs pour les commandes du diaporama.
