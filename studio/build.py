@@ -15,13 +15,13 @@ site='https://weboraagency.online/'
 assets=Path('assets');assets.mkdir(exist_ok=True)
 if Path('../black-friday/index.html').exists():
  imgs=re.findall('data:image/jpeg;base64,([A-Za-z0-9+/=]+)',Path('../black-friday/index.html').read_text())
- for i in [0,2,3]:(assets/f'{i}.jpg').write_bytes(base64.b64decode(imgs[i]))
- for f in ['webora-symbol','portfolio/al-akaria-transactions','portfolio/le-relais-immobilier']:shutil.copy('../assets/'+f+'.webp',assets)
-for i in [0,2,3]:
+ for i in [2,3]:(assets/f'{i}.jpg').write_bytes(base64.b64decode(imgs[i]))
+ for f in ['webora-symbol']:shutil.copy('../assets/'+f+'.webp',assets)
+for i in [2,3]:
  im=Image.open(assets/f'{i}.jpg');im.thumbnail((1440,900));im.save(assets/f'{i}.webp',quality=89)
-shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.jpg'))
 for f in ['style.css','quick.js','app.js','admin.html','admin.js','callback.js'] :shutil.copy(f,out)
 def read(f):return [s.split('|') for s in Path(f+'.txt').read_text().splitlines() if s]
+shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=lambda directory,files:[f for f in files if f not in {r[1]+'.webp' for r in read('projects')}|{'webora-symbol.webp','OFL.txt','Manrope_400Regular.ttf','Manrope_700Bold.ttf'}])
 D=read('data');C=read('cities');F=read('faq');guides=read('guides')
 langs=['fr','en','ar']
 def loc(k,l):return ('' if not l else langs[l]+'/')+(k+'/' if k else '')
@@ -38,14 +38,9 @@ for L,lang in enumerate(langs):
   title=r[1+L] if g!=3 else r[2 if L==2 else 1]
   if g in [1,3]:title=tr('Création de site web · |Web design · |تصميم مواقع · ')+title
   data[k]=(g,title,r[-3+L])
- projects=['DreamHouse','Dr Anas Laasry','Prospecta CRM','Al Akaria','Le Relais']
- images=['0','2','3','al-akaria-transactions','le-relais-immobilier']
- paths=['dreamhouse','cabinet-dentaire-laasry','crmprospecta','alakaria-','le-relais-de-l-immobilier']
- cases=['Passer de la sélection de biens à la demande de visite sans perdre la référence.|Keep the listing ID from search to viewing request.|احفظ مرجع العقار عند طلب الزيارة.','Réunir les soins, le plan du cabinet et la prise de rendez-vous sur mobile.|Connect treatment information, directions and mobile appointments.|اجمع الخدمات والعنوان وحجز الموعد.','Retrouver les demandes et organiser les relances commerciales.|Find enquiries and organise follow-ups.|نظم الطلبات ومتابعة العملاء.','Explorer les annonces puis accéder au détail du bien.|Browse listings and open property details.|تصفح الإعلانات وتفاصيل العقار.','Découvrir les services immobiliers et contacter un conseiller.|Explore property services and reach an adviser.|اكتشف الخدمات وتواصل مع مستشار.']
- cats=['immo','care','crm','immo','immo']
+ projects,images,paths,cases,cats=[],[],[],[],[]
  for slug,image,category,name,*copy in read('projects'):
-  idx=0 if slug=='caribi-group' else len(projects)
-  for seq,value in zip([projects,paths,images,cats,cases],[name,slug,image,category,'|'.join(copy)]):seq.insert(idx,value)
+  projects.append(name);images.append(image);paths.append(slug);cats.append(category);cases.append('|'.join(copy))
  for i,name in enumerate(projects):data['projet-'+paths[i]]=(4,name,tr(cases[i]))
  examples={row[0]:(row[1].split(','),row[2+L]) for row in read('examples')}
  for key in ['']+list(data):
@@ -67,7 +62,7 @@ for L,lang in enumerate(langs):
    for j in range(5):body=body.replace('%G'+str(j),gallery(j,data,examples,paths,projects,img,link,tr,lang) if j in [0,2] else listing(j))
    cards=''
    for j,name in enumerate(projects):
-    cat=cats[j]; fit='photo' if j in (6,7,8) else 'full' if j in (10,11,12) else ''
+    cat=cats[j]; fit='full' if j in (4,5) else ''
     cards+=f'<article data-cat="{cat}"><img class="{fit}" loading="lazy" src="{img(j)}" alt="{name}"><h3>{name}</h3><p>{tr(cases[j])}</p>'+link('projet-'+paths[j],tr('Découvrir le projet|Explore project|اكتشف المشروع')+' ↗')+'</article>'
    for a,b in {'%CARDS':cards,'%FAQ':''.join(map(faq,range(len(F)))),'%IMG':img(0),'%P0':str(cfg['prices'][0]),'%P1':str(cfg['prices'][1]),'%IND':''.join('<option>'+v[1].split(' · ')[-1]+'</option>' for v in data.values() if v[0]==1)}.items():body=body.replace(a,b)
   else:
@@ -75,7 +70,7 @@ for L,lang in enumerate(langs):
    pages[lang+"/"+key]=[title,desc]
    typ=['Service','Service','Article','Service','CreativeWork'][g]
    title=html.escape(title);desc=html.escape(desc)
-   j=(paths.index(key[7:]) if g==4 else 2 if 'dent' in key or 'medec' in key else 3 if 'crm' in key else 1 if 'immo' in key else 0)
+   j=paths.index(key[7:]) if g==4 else next((idx for idx,terms in enumerate([['immobilier','architecte','construction'],['medecin','dentiste','beaute'],['crm','ecole','sport'],['hotel','riad','voyages','saisonniere'],['mode','restaurant'],['avocat']]) if any(term in key for term in terms)),0)
    if key in examples:j=paths.index(examples[key][0][0])
    if g==3:
     city,project,sector,*tips=next(row for row in read('local') if key=='creation-site-web-'+row[0])
@@ -84,11 +79,11 @@ for L,lang in enumerate(langs):
    extra=''
    if g==4:
     extra='<button id="device">'+tr('Cadre mobile / bureau|Mobile / desktop frame|إطار الهاتف أو الحاسوب')+'</button>'
-    if j<11:
+    if paths[j]!='bricolink':
      source='https://github.com/soumialahnini95-sketch/'+paths[j]
      extra+=f' <a target="_blank" rel="noopener" href="{source}">GitHub ↗</a>'
-    if j in [0,1,4,5,6,8,9,10]:
-     demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==10 else '')
+    if j in [0,3,5]:
+     demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==5 else '')
      extra+=f' <a target="_blank" rel="noopener" href="{demo}">'+tr('Voir le site|Visit site|زيارة الموقع')+' ↗</a>'
    elif g==0:extra=''
    elif g!=2:extra=tr('Exemple de démonstration|Demo example|نموذج توضيحي')+' · '+link('projet-'+paths[j],projects[j])

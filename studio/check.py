@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 os.chdir(Path(__file__).parent)
 d=Path('dist').resolve()
 pages=list(d.rglob('index.html'))
-assert len(pages)==201
+assert len(pages)==180
 ids={}
 links=[]
 canonical=set()
@@ -30,7 +30,7 @@ for p in pages:
   assert len(doc.xpath('//fieldset'))==6
   assert re.fullmatch(doc.xpath('//input[@name="phone"]/@pattern')[0],'+212669026210')
   assert len(doc.xpath('//form[@id="lead"]//select[@name="sector"]/option'))==17
-  assert len(doc.xpath('//article[@data-cat]'))==13
+  assert len(doc.xpath('//article[@data-cat]'))==6
 for prefix in ["","ar","en"]:
  home=d/prefix/"index.html"
  root=html.fromstring(home.read_text())
@@ -43,7 +43,7 @@ for prefix in ["","ar","en"]:
    assert page.xpath('//aside[@class="example"]/button[@data-call]')
    assert page.xpath('//figure/img/@src')[0].split('/')[-1]==card.xpath('img/@src')[0].split('/')[-1]
    targets.update(a.split('/')[-2] for a in page.xpath('//a[@class="caseLink"]/@href'))
-  assert len(targets)==13
+  assert len(targets)==6
 for p,h in links:
  if h:assert h in ids[p],(p,h)
 assert canonical==set(etree.parse(str(d/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()'))
