@@ -20,9 +20,8 @@ if Path('../black-friday/index.html').exists():
 for i in [2,3]:
  im=Image.open(assets/f'{i}.jpg');im.thumbnail((1440,900));im.save(assets/f'{i}.webp',quality=89)
 for f in ['style.css','quick.js','app.js','admin.html','admin.js','callback.js'] :shutil.copy(f,out)
-(out/'style.css').write_text(Path('style.css').read_text()+'\n'+Path('editorial.css').read_text())
 def read(f):return [s.split('|') for s in Path(f+'.txt').read_text().splitlines() if s]
-shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=lambda directory,files:[f for f in files if f not in {r[1]+'.webp' for r in read('projects')}|{'Editorial.ttf','OFL-Editorial.txt','villa.webp','portrait.webp','suite.webp','webora-symbol.webp','OFL.txt','Manrope_400Regular.ttf','Manrope_700Bold.ttf'}])
+shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=lambda directory,files:[f for f in files if f not in {r[1]+'.webp' for r in read('projects')}|{'webora-symbol.webp','OFL.txt','Manrope_400Regular.ttf','Manrope_700Bold.ttf'}])
 D=read('data');C=read('cities');F=read('faq');guides=read('guides')
 langs=['fr','en','ar']
 def loc(k,l):return ('' if not l else langs[l]+'/')+(k+'/' if k else '')
@@ -59,7 +58,7 @@ for L,lang in enumerate(langs):
   desc=tr('Webora Agency à Casablanca. Découvrez nos sites vitrines, boutiques et CRM. Demandez votre maquette gratuite.|Explore our websites, shops and CRM projects in Casablanca. Request a free mockup.|اكتشف مواقع ومتاجر وأنظمة ويبورا بالدار البيضاء واطلب تصميما أوليا مجانيا.')
   typ='WebPage'
   if not key:
-   body=t(Path('home.tpl').read_text().replace('%COVER',Path('cover.tpl').read_text().replace('%BASE',pre+loc('',L)).replace(pre+loc('',L)+'assets/',pre+'assets/')).replace('%QUICK',Path('quick.tpl').read_text()))
+   body=t(Path('home.tpl').read_text().replace('%QUICK',Path('quick.tpl').read_text()))
    for j in range(5):body=body.replace('%G'+str(j),gallery(j,data,examples,paths,projects,img,link,tr,lang) if j in [0,2] else listing(j))
    cards=''
    for j,name in enumerate(projects):
@@ -112,7 +111,6 @@ for L,lang in enumerate(langs):
   footer=f'<footer><b>Webora Agency · Casablanca</b><a href="tel:+{cfg["phone"]}">+212 669 026 210</a><a href="https://wa.me/{cfg["phone"]}">WhatsApp ↗</a><button id="privacy">'+tr('Mesure d’audience|Analytics|قياس الزيارات')+'</button></footer>'
   doc=f"""<!doctype html><html lang="{lang}" dir="{'rtl' if L==2 else 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Webora Agency</title><meta name="description" content="{desc}"><meta name="robots" content="{'index,follow' if cfg['live'] else 'noindex,nofollow'}"><link rel="canonical" href="{url}">{alts}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}assets/caribi.webp"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{pre}style.css"><script type="application/ld+json">{json.dumps(schema).replace('<','&lt;')}</script><body>{header}<main>{body}</main>{footer}<script id="cfg" type="application/json">{json.dumps({k:v for k,v in cfg.items() if k!='overrides'})}</script><script src="{pre}app.js"></script></body></html>"""
   doc=doc.replace('</body>','<script src="'+pre+'callback.js"></script><script src="'+pre+'quick.js"></script></body>')
-  if not key:doc=doc.replace('<body>','<body class="studioHome">')
   dest=out/route;dest.mkdir(exist_ok=True,parents=True);(dest/'index.html').write_text(doc)
   kw.append((lang,title,url,typ,desc))
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+x+'</loc></url>' for x in urls)+'</urlset>')

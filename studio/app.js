@@ -12,7 +12,19 @@ if(c.live&&consent){
 all('a').forEach(a=>a.addEventListener('click',()=>{if(a.href.includes('wa.me'))track('whatsapp');if(a.href.startsWith('tel:'))track('phone');if(a.hash==='#contact')track('mockup_start')}))
 if($('#device'))$('#device').onclick=()=>$('figure').classList.toggle('mobile')
 if($('#lead')){
-const projects=all('.deck article')
+const scene=$('.scene'),projects=all('.deck article')
+let index=0
+function show(d){
+ index=(index+d+projects.length)%projects.length;let item=projects[index]
+ $('#project').textContent=String(index+1).padStart(2,'0')+'　/　'+item.querySelector('h3').textContent
+ all('.display').forEach(x=>{x.src=item.querySelector('img').src;x.alt=item.querySelector('h3').textContent})
+}
+$('#prev').onclick=()=>show(-1);$('#next').onclick=()=>show(1)
+if(motion){
+ scene.onpointermove=e=>{const b=scene.getBoundingClientRect();scene.style.setProperty('--y',((e.clientX-b.left)/b.width-.5)*15+'deg');scene.style.setProperty('--x',(.5-(e.clientY-b.top)/b.height)*13+'deg')}
+ addEventListener('scroll',()=>{if(scrollY<900)scene.style.setProperty('--x',Math.min(15,scrollY/30)+'deg')},{passive:true})
+ let v=0;setInterval(()=>{if(document.hidden||scrollY>900)return;const el=$('#verb');el.textContent=T('attire.,convainc.,vend.|attracts.,convinces.,sells.|يجذب.,يقنع.,يبيع.').split(',')[++v%3];el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1}],{duration:450})},3400)
+}
 all('[data-filter]').forEach(b=>b.onclick=()=>{all('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));projects.forEach(x=>x.hidden=!!b.dataset.filter&&x.dataset.cat!==b.dataset.filter);$('.deck').scrollLeft=0})
 const compare=$('.compare input')
 compare.oninput=()=>$('.old').style.clipPath='inset(0 '+(100-compare.value)+'% 0 0)'
@@ -74,7 +86,7 @@ if($('#sector')){
  const topic=new URLSearchParams(location.search||document.body?.dataset?.query||'').get('topic')
 
  const deck=$('.deck')
- for(const d of [-1,1]){let b=document.createElement('button');b.textContent=d===1?'→':'←';b.onclick=()=>deck.scrollBy({left:(lang==='ar'?-1:1)*d*deck.clientWidth*.78,behavior:motion?'smooth':'instant'});$('.filters').append(b)}
+ for(const d of [-1,1]){let b=document.createElement('button');b.textContent=d===1?'→':'←';b.onclick=()=>deck.scrollBy({left:d*deck.clientWidth*.7,behavior:motion?'smooth':'instant'});$('.filters').append(b)}
 }
 if($('#lead')){
  const toggle=$('#expandProjects'),list=$('.deck')
@@ -85,38 +97,5 @@ if($('#lead')){
  all('.filters button:not([data-filter])').forEach(b=>b.hidden=expanded)
  if(expanded)$('[data-filter=""]').click()
  $('#work').scrollIntoView()
- }
-}
-
-if(document.querySelectorAll('.film img').length){
- const cover=$('.cover'),shots=all('.film img'),names=all('.credits a'),play=$('#play')
- let pos=0,playing=motion,clock,visible=true,startX=0,startY=0
- const labels=[T('Lancer le diaporama|Play slideshow|تشغيل العرض'),T('Mettre en pause|Pause|إيقاف مؤقت')]
- function schedule(){
-  clearTimeout(clock)
-  play.textContent=playing?'Ⅱ':'▶'
-  play.setAttribute('aria-label',labels[Number(playing)])
-  if(playing&&visible&&!document.hidden)clock=setTimeout(()=>move(1),7200)
- }
- function move(direction){
-  pos=(pos+direction+shots.length)%shots.length
-  shots.forEach((shot,i)=>{shot.classList.toggle('current',pos===i);names[i].hidden=pos!==i})
-  $('.counter').textContent=String(pos+1).padStart(2,'0')
-  $('.line i').style.transform='translateX('+pos*100+'%)'
-  schedule()
- }
- $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1)
- play.onclick=()=>{playing=!playing;schedule()}
- cover.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true})
- cover.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-startX,y=e.changedTouches[0].clientY-startY;if(Math.abs(x)>65&&Math.abs(x)>Math.abs(y)*1.5)move(x>0?-1:1)},{passive:true})
- cover.addEventListener('focusin',e=>{if(e.target.closest('.credits')){playing=false;schedule()}})
- document.addEventListener('visibilitychange',schedule)
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(cover)
- schedule()
- const paint=()=>{document.body.classList.toggle('pastCover',scrollY>cover.offsetHeight-95);if(motion&&scrollY<cover.offsetHeight)cover.style.setProperty('--offset',Math.round(scrollY*.16)+'px')}
- addEventListener('scroll',paint,{passive:true});paint()
- if(motion){
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.animate([{opacity:.15,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.65,.3,1)'});observer.unobserve(e.target)}}),{threshold:.04})
- all('main section>h2,.deck article,.featureGrid article').forEach(el=>observer.observe(el))
  }
 }
