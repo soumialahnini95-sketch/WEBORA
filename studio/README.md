@@ -53,3 +53,5 @@ Les huit nouvelles fiches sont dans projects.txt et leurs visuels dans assets. L
 Le bouton de rappel ouvre un formulaire sur chaque page. En mode live, les demandes sont enregistrées dans maquette_requests avec la source webora-callback-fr, -en ou -ar. Le créneau correspond à l’heure marocaine et dépend de la disponibilité de l’équipe. Le rappel est effectué manuellement. L’événement callback_requested suit la confirmation. Lancer node test-callback.cjs pour les tests simulés.
 
 Les associations des projets aux services et articles ainsi que les conseils dans les trois langues se modifient dans examples.txt. Les cartes et les liens sont générés par showcase.py.
+
+Le parcours court utilise quick.tpl et quick.js. Le formulaire en six étapes est réservé à la simulation et au devis détaillé. Les exemples par ville sont définis dans local.txt. Exécuter node test-quick.cjs pour vérifier les demandes express.

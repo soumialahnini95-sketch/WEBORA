@@ -31,7 +31,7 @@ compare.oninput=()=>$('.old').style.clipPath='inset(0 '+(100-compare.value)+'% 0
 $('#sector').onchange=()=>{all('.compare b').forEach(x=>x.textContent=$('#sector').value);$('.old strong').textContent=T('Bienvenue sur notre site|Welcome to our site|مرحبا بكم');$('.new strong').textContent=T('Votre prochaine visite,Réservez votre sourire,Choisissez votre créneau,À votre table,Une chambre pour vous,Au cœur du riad,Prenez la route,Votre prochaine escale|Your next viewing,Book your smile,Pick a time,At your table,A room for you,Inside the riad,Hit the road,Your next stay|زيارتكم القادمة,ابتسامتك,اختر الموعد,مائدتك,غرفتك,في الرياض,رحلتك,إقامتك').split(',')[$('#sector').selectedIndex]||$('#sector').value;$('.new span').textContent=T('Découvrir les disponibilités|Check availability|تحقق من التوفر')+' ↗';$('.new').style.filter='none'}
 $('#sector').onchange()
 let obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){track('view_'+e.target.id);obs.unobserve(e.target)}}));['prices','work'].forEach(x=>obs.observe($('#'+x)))
-const f=$('#lead'),fields=all('fieldset'),btn=$('#forward'),status=$('#status'),params=new URLSearchParams(location.search)
+const f=$('#lead'),fields=all('fieldset'),btn=$('#forward'),status=$('#status'),params=new URLSearchParams(location.search||document.body?.dataset?.query||'')
 let step=0,busy=false
 all('.plan').forEach((a,i)=>a.onclick=()=>{if(busy)return;step=0;f.elements.pages.value=i===1?2:1;f.elements.objective.selectedIndex=i===2?3:0;f.elements.request.selectedIndex=1;render()})
 $('#askAudit').onclick=()=>{f.elements.request.selectedIndex=2;f.elements.web.value=$('#speed input').value}
@@ -39,6 +39,13 @@ T('Paiement,Réservation,WhatsApp,Formulaire,Espace client,Tableau de bord,Langu
 function estimate(){
  let base=f.elements.objective.selectedIndex===0?c.prices[Number(f.elements.pages.value)>1?1:0]:null
  let extra=new FormData(f).getAll('extra'),more=false
+ const plan=Number(f.elements.pages.value)>1?'Business':'Starter'
+ const options=extra.map(i=>{
+  let label=all('.features label')[i].textContent.trim()
+  return label+' · '+(i in c.extras&&base?'+'+c.extras[i]+' DH':base&&['2','3'].includes(i)?T('inclus|included|مشمول'):T('sur devis|by quote|حسب الطلب'))
+ })
+ const defined=base?plan+' · '+base+' DH':T('Prix à confirmer après étude des fonctionnalités|Price confirmed after scope review|الثمن بعد مراجعة المتطلبات')
+ $('#breakdown').textContent=[defined,...options,T('Domaine, hébergement et maintenance à confirmer séparément.|Confirm domain, hosting and support separately.|تأكيد النطاق والاستضافة والصيانة بشكل منفصل.')].join('  /  ')
  extra.forEach(x=>{if(x in c.extras&&base)base+=Number(c.extras[x]);else if(!['2','3'].includes(x))more=true})
  $('#estimate').textContent=base?T('À partir de |From |ابتداء من ')+base+' DH'+(more?T(' + options sur devis| + options by quote| + خيارات حسب الطلب'):''):T('Tarif sur devis personnalisé|Custom quote|السعر حسب الطلب')
 }
@@ -76,8 +83,8 @@ if($('#sector')){
  const sector=$('#sector'),prev=sector.onchange
  sector.onchange=()=>{prev();const i=sector.selectedIndex;const card=[1,2,2,0,0,0,4,0,3,3,5,3,3,3,4,0][i];$('.new').style.backgroundImage='linear-gradient(95deg,#102e27ee,#10292166),url("'+$('.deck').children[card].querySelector('img').src+'")'}
  sector.onchange()
- const topic=new URLSearchParams(location.search).get('topic')
- if(topic){const s=all('#about details')[0].querySelectorAll('a');[...s].forEach((el,i)=>{if(el.href.includes('/'+topic+'/'))$('#lead').elements.sector.selectedIndex=i})}
+ const topic=new URLSearchParams(location.search||document.body?.dataset?.query||'').get('topic')
+
  const deck=$('.deck')
  for(const d of [-1,1]){let b=document.createElement('button');b.textContent=d===1?'→':'←';b.onclick=()=>deck.scrollBy({left:d*deck.clientWidth*.7,behavior:motion?'smooth':'instant'});$('.filters').append(b)}
 }

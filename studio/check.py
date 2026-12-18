@@ -47,7 +47,7 @@ for prefix in ["","ar","en"]:
 for p,h in links:
  if h:assert h in ids[p],(p,h)
 assert canonical==set(etree.parse(str(d/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()'))
-for f in ['app.js','admin.js','callback.js']:subprocess.run(['node','--check',f],check=True)
+for f in ['app.js','admin.js','callback.js','quick.js']:subprocess.run(['node','--check',f],check=True)
 s=Path('../Webora_Apercu.html').read_text()
 js=s.split('<script>',1)[1].rsplit('</script>',1)[0]
 subprocess.run(['node','--check'],input=js,text=True,check=True)
