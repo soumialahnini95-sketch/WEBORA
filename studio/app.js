@@ -17,13 +17,13 @@ let index=0
 function show(d){
  index=(index+d+projects.length)%projects.length;let item=projects[index]
  $('#project').textContent=String(index+1).padStart(2,'0')+'　/　'+item.querySelector('h3').textContent
- all('.display').forEach(x=>{x.src=item.querySelector('img').src;x.alt=item.querySelector('h3').textContent})
+ all('.display').forEach(x=>{x.src=item.querySelector('img').src;x.alt=item.querySelector('h3').textContent;if(motion)x.animate([{opacity:.25},{opacity:1}],{duration:440})})
 }
 $('#prev').onclick=()=>show(-1);$('#next').onclick=()=>show(1)
 if(motion){
  scene.onpointermove=e=>{const b=scene.getBoundingClientRect();scene.style.setProperty('--y',((e.clientX-b.left)/b.width-.5)*15+'deg');scene.style.setProperty('--x',(.5-(e.clientY-b.top)/b.height)*13+'deg')}
  addEventListener('scroll',()=>{if(scrollY<900)scene.style.setProperty('--x',Math.min(15,scrollY/30)+'deg')},{passive:true})
- let v=0;setInterval(()=>{if(document.hidden||scrollY>900)return;const el=$('#verb');el.textContent=T('attire.,convainc.,vend.|attracts.,convinces.,sells.|يجذب.,يقنع.,يبيع.').split(',')[++v%3];el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1}],{duration:450})},3400)
+
 }
 all('[data-filter]').forEach(b=>b.onclick=()=>{all('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));projects.forEach(x=>x.hidden=!!b.dataset.filter&&x.dataset.cat!==b.dataset.filter);$('.deck').scrollLeft=0})
 const compare=$('.compare input')
@@ -39,14 +39,15 @@ T('Paiement,Réservation,WhatsApp,Formulaire,Espace client,Tableau de bord,Langu
 function estimate(){
  let base=f.elements.objective.selectedIndex===0?c.prices[Number(f.elements.pages.value)>1?1:0]:null
  let extra=new FormData(f).getAll('extra'),more=false
+ if(extra.some(i=>['0','1','4','5'].includes(i)&&!(i in c.extras)))base=null
  const plan=Number(f.elements.pages.value)>1?'Business':'Starter'
  const options=extra.map(i=>{
   let label=all('.features label')[i].textContent.trim()
-  return label+' · '+(i in c.extras&&base?'+'+c.extras[i]+' DH':base&&['2','3'].includes(i)?T('inclus|included|مشمول'):T('sur devis|by quote|حسب الطلب'))
+  return label+' · '+(i in c.extras&&base?'+'+c.extras[i]+' DH':base&&['2','3','7'].includes(i)?T('inclus|included|مشمول'):T('sur devis|by quote|حسب الطلب'))
  })
  const defined=base?plan+' · '+base+' DH':T('Prix à confirmer après étude des fonctionnalités|Price confirmed after scope review|الثمن بعد مراجعة المتطلبات')
  $('#breakdown').textContent=[defined,...options,T('Domaine, hébergement et maintenance à confirmer séparément.|Confirm domain, hosting and support separately.|تأكيد النطاق والاستضافة والصيانة بشكل منفصل.')].join('  /  ')
- extra.forEach(x=>{if(x in c.extras&&base)base+=Number(c.extras[x]);else if(!['2','3'].includes(x))more=true})
+ extra.forEach(x=>{if(x in c.extras&&base)base+=Number(c.extras[x]);else if(!['2','3','7'].includes(x))more=true})
  $('#estimate').textContent=base?T('À partir de |From |ابتداء من ')+base+' DH'+(more?T(' + options sur devis| + options by quote| + خيارات حسب الطلب'):''):T('Tarif sur devis personnalisé|Custom quote|السعر حسب الطلب')
 }
 function render(){

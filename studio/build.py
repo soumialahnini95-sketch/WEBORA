@@ -21,6 +21,9 @@ for i in [2,3]:
  im=Image.open(assets/f'{i}.jpg');im.thumbnail((1440,900));im.save(assets/f'{i}.webp',quality=89)
 for f in ['style.css','quick.js','app.js','admin.html','admin.js','callback.js'] :shutil.copy(f,out)
 def read(f):return [s.split('|') for s in Path(f+'.txt').read_text().splitlines() if s]
+for movie in assets.glob('tour-*.mp4'):
+ (out/'assets').mkdir(exist_ok=True)
+ shutil.copy(movie,out/'assets')
 shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=lambda directory,files:[f for f in files if f not in {r[1]+'.webp' for r in read('projects')}|{'webora-symbol.webp','OFL.txt','Manrope_400Regular.ttf','Manrope_700Bold.ttf'}])
 D=read('data');C=read('cities');F=read('faq');guides=read('guides')
 langs=['fr','en','ar']
@@ -58,7 +61,7 @@ for L,lang in enumerate(langs):
   desc=tr('Webora Agency à Casablanca. Découvrez nos sites vitrines, boutiques et CRM. Demandez votre maquette gratuite.|Explore our websites, shops and CRM projects in Casablanca. Request a free mockup.|اكتشف مواقع ومتاجر وأنظمة ويبورا بالدار البيضاء واطلب تصميما أوليا مجانيا.')
   typ='WebPage'
   if not key:
-   body=t(Path('home.tpl').read_text().replace('%QUICK',Path('quick.tpl').read_text()))
+   body=t(Path('home.tpl').read_text().replace('%TRUST',Path('trust.tpl').read_text()).replace('%ADVISOR',Path('advisor.tpl').read_text()).replace('%AGENCY',Path('agency.tpl').read_text()).replace('%QUICK',Path('quick.tpl').read_text()))
    for j in range(5):body=body.replace('%G'+str(j),gallery(j,data,examples,paths,projects,img,link,tr,lang) if j in [0,2] else listing(j))
    cards=''
    for j,name in enumerate(projects):
@@ -78,10 +81,12 @@ for L,lang in enumerate(langs):
     service='boutique-en-ligne' if city in ['fes','safi','meknes','kenitra'] else 'creation-site-web-'+sector+'-maroc'
    extra=''
    if g==4:
-    extra='<button id="device">'+tr('Cadre mobile / bureau|Mobile / desktop frame|إطار الهاتف أو الحاسوب')+'</button>'
-    if paths[j]!='bricolink':
-     source='https://github.com/soumialahnini95-sketch/'+paths[j]
-     extra+=f' <a target="_blank" rel="noopener" href="{source}">GitHub ↗</a>'
+    cta=tr('Je veux un site similaire|I want a similar site|أريد موقعا مشابها')
+    scenario=read("studies")[3*j:3*j+3]
+    extra='<div class="study">'
+    for item,text in zip(['Le besoin|The challenge|الحاجة','La réponse proposée|Design approach|الحل المقترح','Indicateur à suivre|What to measure|مؤشر للمتابعة'],scenario):
+     extra+='<h2>'+tr(item)+'</h2><p>'+text[L]+'</p>'
+    extra+='</div><a class="btn projectBtn" href="'+home+'?topic='+key+'#contact">'+cta+' ↗</a>'
     if j in [0,3,5]:
      demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==5 else '')
      extra+=f' <a target="_blank" rel="noopener" href="{demo}">'+tr('Voir le site|Visit site|زيارة الموقع')+' ↗</a>'
@@ -101,15 +106,23 @@ for L,lang in enumerate(langs):
    if g==3:
     extra='<h2>'+tr('Un parcours à tester|A journey to test|مسار للتجربة')+'</h2><p>'+tips[L]+'</p>'+link(service,data[service][1]+' ↗')+'<p>'+tr('Exemple du portfolio, à titre d’inspiration|Selected portfolio example|مثال من أعمالنا')+' · '+link('projet-'+paths[j],projects[j])+'</p><p>'+tr('Accompagnement à distance depuis Casablanca.|Remote support from Casablanca.|خدمة عن بعد من الدار البيضاء.')+'</p>'
    if key in examples:extra+=example_block(key,examples,paths,projects,img,link,tr)
+   if g==2:
+    extra+='<h2>'+tr('À essayer cette semaine|Try it this week|تجربة هذا الأسبوع')+'</h2><p>'+read('labs')[list(data).index(key)-26][L]+'</p><button class="getGuide">'+tr('Télécharger la checklist|Download the checklist|تحميل القائمة')+' ↓</button>'
    body=f'<section class="detail"><a href="{home}">{brand}</a> / {groups[g]}<h1>{title}</h1><p class="lead">{desc}</p><a class="btn" href="{home}?topic={key}#contact">{cta} ↗</a><figure><img src="{img(j)}" alt="{projects[j]}"></figure><div class="reading">{extra}</div><h2>FAQ</h2>'+faq(0)+faq([5,4,10,1,6][g])+f'<h2>{groups[g]}</h2><div class="grid">'+listing(g)+'</div></section>'
+   if g==4:
+    movie=f'<figure class="tour"><video controls muted playsinline preload="none" poster="{img(j)}" src="{pre}assets/tour-{images[j]}.mp4" aria-label="{projects[j]}"></video><figcaption>'+tr('Visite vidéo à partir des captures du projet · sans son|Silent video tour made from project screenshots|عرض صامت من صور المشروع')+'</figcaption></figure>'
+    body=re.sub('<figure>.*?</figure>',lambda _:movie,body)
   body+=t(Path('callback.tpl').read_text())
+  if not key:body=body.replace('999 DH',str(cfg['prices'][0])+' DH').replace('2900 DH',str(cfg['prices'][1])+' DH')
   url=site+route;urls.append(url)
   schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','name':brand,'url':site,'telephone':'+'+cfg['phone']},{'@type':'WebSite','url':site,'name':brand},{'@type':typ,'name':title,'description':desc,'url':url,'inLanguage':lang,'headline':title} if typ=='Article' else {'@type':typ,'name':title,'description':desc,'url':url}]}
   if key:schema['@graph'].append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':brand,'item':site+loc('',L)},{'@type':'ListItem','position':2,'name':title,'item':url}]})
   else:schema['@graph'].append({'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q[L],'acceptedAnswer':{'@type':'Answer','text':q[L+3]}} for q in F]})
   alts=''.join(f'<link rel="alternate" hreflang="{x}" href="{site+loc(key,j)}">' for j,x in enumerate(langs))
   footer=f'<footer><b>Webora Agency · Casablanca</b><a href="tel:+{cfg["phone"]}">+212 669 026 210</a><a href="https://wa.me/{cfg["phone"]}">WhatsApp ↗</a><button id="privacy">'+tr('Mesure d’audience|Analytics|قياس الزيارات')+'</button></footer>'
-  doc=f"""<!doctype html><html lang="{lang}" dir="{'rtl' if L==2 else 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Webora Agency</title><meta name="description" content="{desc}"><meta name="robots" content="{'index,follow' if cfg['live'] else 'noindex,nofollow'}"><link rel="canonical" href="{url}">{alts}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}assets/caribi.webp"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{pre}style.css"><script type="application/ld+json">{json.dumps(schema).replace('<','&lt;')}</script><body>{header}<main>{body}</main>{footer}<script id="cfg" type="application/json">{json.dumps({k:v for k,v in cfg.items() if k!='overrides'})}</script><script src="{pre}app.js"></script></body></html>"""
+  share=images[j] if key else 'caribi'
+  alts+=f'<link rel="alternate" hreflang="x-default" href="{site+loc(key,0)}">'
+  doc=f"""<!doctype html><html lang="{lang}" dir="{'rtl' if L==2 else 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Webora Agency</title><meta name="description" content="{desc}"><meta name="robots" content="{'index,follow' if cfg['live'] else 'noindex,nofollow'}"><link rel="canonical" href="{url}">{alts}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}assets/{share}.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{site}assets/{share}.webp"><link rel="stylesheet" href="{pre}style.css"><script type="application/ld+json">{json.dumps(schema).replace('<','&lt;')}</script><body>{header}<main>{body}</main>{footer}<script id="cfg" type="application/json">{json.dumps({k:v for k,v in cfg.items() if k!='overrides'})}</script><script src="{pre}app.js"></script></body></html>"""
   doc=doc.replace('</body>','<script src="'+pre+'callback.js"></script><script src="'+pre+'quick.js"></script></body>')
   dest=out/route;dest.mkdir(exist_ok=True,parents=True);(dest/'index.html').write_text(doc)
   kw.append((lang,title,url,typ,desc))

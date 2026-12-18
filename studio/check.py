@@ -12,7 +12,7 @@ canonical=set()
 for p in pages:
  doc=html.fromstring(p.read_text())
  assert len(doc.xpath('//h1'))==1
- assert len(doc.xpath('//link[@hreflang]'))==3
+ assert len(doc.xpath('//link[@hreflang]'))==4
  url=doc.xpath('//link[@rel="canonical"]/@href')[0]
  assert url not in canonical
  canonical.add(url)
@@ -20,7 +20,7 @@ for p in pages:
  assert not re.search(r'%(G\d|FAQ|IMG|CARDS|IND)|\{[^{}]*\|[^{}]*\}',doc.xpath('//main')[0].text_content())
  ids[p]=doc.xpath('//@id')
  assert len(set(ids[p]))==len(ids[p])
- for u in doc.xpath('//a/@href|//img/@src|//script/@src|//link[@rel="stylesheet"]/@href'):
+ for u in doc.xpath('//a/@href|//video/@poster|//video/@src|//img/@src|//script/@src|//link[@rel="stylesheet"]/@href'):
   a=urlsplit(u)
   if a.scheme:continue
   q=(p.parent/a.path).resolve() if a.path else p
@@ -41,9 +41,19 @@ for prefix in ["","ar","en"]:
   for card in cards:
    page=html.fromstring((home.parent/card.get("href")).resolve().read_text())
    assert page.xpath('//aside[@class="example"]/button[@data-call]')
-   assert page.xpath('//figure/img/@src')[0].split('/')[-1]==card.xpath('img/@src')[0].split('/')[-1]
+   assert page.xpath('//figure/img/@src|//figure/video/@poster')[0].split('/')[-1]==card.xpath('img/@src')[0].split('/')[-1]
    targets.update(a.split('/')[-2] for a in page.xpath('//a[@class="caseLink"]/@href'))
   assert len(targets)==6
+assert len([p for p in pages if "projet-" in p.parent.name])==18
+for path in pages:
+ doc=html.fromstring(path.read_text())
+ if "projet-" in path.parent.name:
+  assert doc.xpath('//video[@controls and @poster]')
+  assert not doc.xpath('//a[contains(@href,"github.com/")]')
+  assert doc.xpath('//a[contains(@href,"?topic=projet-")]')
+ if 'advisor' in ids[path]:
+  assert len(doc.xpath('//div[@class="stages"]/button'))==4
+  assert len(doc.xpath('//div[@id="advisor"]//select'))==3
 for p,h in links:
  if h:assert h in ids[p],(p,h)
 assert canonical==set(etree.parse(str(d/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()'))
@@ -54,6 +64,10 @@ subprocess.run(['node','--check'],input=js,text=True,check=True)
 subprocess.run(['node'],input="const document={querySelector:()=>({})},location={hash:''};let onhashchange;"+js+"""
 for (let key of Object.keys(pages)){
  if(!pages[key].includes('data-route='))throw Error(key)
+ if(key.includes('projet-')){
+ location.hash='#'+key;display()
+ if(!frame.srcdoc.includes('data:video/mp4;base64,AAAA')||frame.srcdoc.includes('@@'))throw Error(key)
+ }
  if(!key.includes('/')||['ar/index.html','en/index.html'].includes(key)){
  location.hash='#'+key;display()
  if(!frame.srcdoc.includes('data:image/webp;base64,')||!frame.srcdoc.includes('const $=')||frame.srcdoc.includes('@@'))throw Error(key)

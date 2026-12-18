@@ -55,3 +55,9 @@ Le bouton de rappel ouvre un formulaire sur chaque page. En mode live, les deman
 Les associations des projets aux services et articles ainsi que les conseils dans les trois langues se modifient dans examples.txt. Les cartes et les liens sont générés par showcase.py.
 
 Le parcours court utilise quick.tpl et quick.js. Le formulaire en six étapes est réservé à la simulation et au devis détaillé. Les exemples par ville sont définis dans local.txt. Exécuter node test-quick.cjs pour vérifier les demandes express.
+
+## Parcours commercial et visites vidéo
+
+Les composants advisor.tpl, agency.tpl et trust.tpl portent la recommandation de formule, la présentation et le parcours de création. Le conseiller applique des règles locales dans quick.js, sans envoi à un service tiers. La checklist est générée dans la langue de la page au format texte. Exécuter node test-guide.cjs pour contrôler les choix de formule.
+
+Les six visites utilisent les captures fournies. Les vidéos sont précompilées. Pour les reconstruire, exécuter python3 films.py avec FFmpeg et Pillow après une première génération, puis relancer build.py et preview.py. studies.txt contient les cas présentés et labs.txt les exercices du journal. Les chiffres commerciaux doivent rester absents tant que leur source et leur publication ne sont pas validées. Le comparateur est une simulation.
