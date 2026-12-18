@@ -7,6 +7,8 @@ import os
 os.chdir(root)
 out=Path('dist');out.mkdir(exist_ok=True)
 cfg=json.load(open('settings.json'))
+assert all(type(p) in (int,float) and p>0 for p in cfg['prices'][:2])
+assert not any('<' in str(v) for k,v in cfg.items() if k!='overrides')
 brand='Webora Agency'
 site='https://weboraagency.online/'
 assets=Path('assets');assets.mkdir(exist_ok=True)

@@ -2,20 +2,32 @@ const $=s=>document.querySelector(s)
 let cfg,token,rows=[]
 function download(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function request(path,method='GET',body){
- let r=await fetch(cfg.api+path,{method,headers:{apikey:cfg.key,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body)})
+ let r=await fetch(cfg.api+path,{method,headers:{apikey:cfg.key,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Prefer:path.includes('webora_suivi')?'resolution=merge-duplicates,return=representation':'return=representation'},body:JSON.stringify(body)})
  if(!r.ok)throw Error('Accès refusé ou service indisponible')
  return r.status===204?null:r.json()
 }
 function render(){
  $('#records').replaceChildren()
- $('#stats').textContent=rows.length+' demandes · '+rows.filter(r=>r.status==='Client signé').length+' clients signés'
+ $('#stats').textContent=rows.length+' demandes · '+rows.filter(r=>(r.etape||r.status)==='Client signé'||r.etape==='Client confirmé').length+' clients signés'
  for(let r of rows){
  let el=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p'),select=document.createElement('select')
- title.textContent=[r.company,r.name,r.status].join(' · ')
+ title.textContent=[r.company,r.name,r.etape||r.status].join(' · ')
  p.textContent=[r.phone,r.email,r.description,r.budget,r.deadline,r.source,r.created_at].join(' / ')
  for(let v of ['Nouveau','Contacté','Maquette en préparation','Maquette envoyée','Client signé','Perdu'])select.add(new Option(v,v,false,r.status===v))
  select.onchange=async()=>{try{let saved=await request('/rest/v1/maquette_requests?id=eq.'+encodeURIComponent(r.id),'PATCH',{status:select.value});if(!saved?.length)throw Error();r.status=saved[0].status;render()}catch{select.value=r.status;$('#message').textContent='Mise à jour non confirmée.'}}
- el.append(title,p,select);$('#records').append(el)
+ el.append(title,p,select)
+ if(cfg.extendedCRM){
+ let stage=document.createElement('select'),amount=document.createElement('input'),note=document.createElement('textarea'),save=document.createElement('button')
+ for(let v of ['Nouveau','À contacter','Contacté','Maquette en préparation','Maquette envoyée','Devis envoyé','En négociation','Client confirmé','Perdu'])stage.add(new Option(v,v,false,v===(r.etape||(r.status==='Client signé'?'Client confirmé':r.status))))
+ amount.type='number';amount.min=0;amount.step='.01';amount.placeholder='Montant du devis (DH)';amount.value=r.montant??''
+ note.maxLength=1500;note.placeholder='Note interne';note.value=r.note||''
+ save.textContent='Enregistrer le suivi'
+ save.onclick=async()=>{if(!amount.reportValidity())return;save.disabled=true
+ try{const [record]=await request('/rest/v1/webora_suivi?on_conflict=request_id','POST',{request_id:r.id,etape:stage.value,montant:amount.value===''?null:Number(amount.value),note:note.value,modification:new Date().toISOString()})
+ if(!record)throw Error();Object.assign(r,record);render()}catch{save.disabled=false;save.textContent='Échec. Réessayer'}}
+ el.append('Suivi commercial indépendant du statut CRM',stage,amount,note,save)
+ }
+ $('#records').append(el)
  }
 }
 $('#login').onsubmit=async e=>{
@@ -24,6 +36,7 @@ $('#login').onsubmit=async e=>{
  let auth=await request('/auth/v1/token?grant_type=password','POST',Object.fromEntries(new FormData(e.target)));token=auth.access_token;e.target.reset()
  if(await request('/rest/v1/rpc/current_crm_role','POST',{})!=='admin')throw Error()
  rows=await request('/rest/v1/maquette_requests?select=*&order=created_at.desc&limit=1000')
+ if(cfg.extendedCRM){const info=await request('/rest/v1/webora_suivi?select=*&order=modification.desc&limit=1000');rows=rows.map(r=>({...r,...info.find(x=>x.request_id===r.id)}))}
  $('#login').hidden=true;$('#panel').hidden=false;$('#message').textContent='Les 1 000 dernières demandes au maximum.';render()
  }catch{token=null;$('#message').textContent='Accès administrateur non confirmé.'}
 }

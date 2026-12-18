@@ -33,6 +33,8 @@ $('#sector').onchange()
 let obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){track('view_'+e.target.id);obs.unobserve(e.target)}}));['prices','work'].forEach(x=>obs.observe($('#'+x)))
 const f=$('#lead'),fields=all('fieldset'),btn=$('#forward'),status=$('#status'),params=new URLSearchParams(location.search)
 let step=0,busy=false
+all('.plan').forEach((a,i)=>a.onclick=()=>{if(busy)return;step=0;f.elements.pages.value=i===1?2:1;f.elements.objective.selectedIndex=i===2?3:0;f.elements.request.selectedIndex=1;render()})
+$('#askAudit').onclick=()=>{f.elements.request.selectedIndex=2;f.elements.web.value=$('#speed input').value}
 T('Paiement,Réservation,WhatsApp,Formulaire,Espace client,Tableau de bord,Langues,SEO,Catalogue,3D|Payment,Booking,WhatsApp,Form,Account,Dashboard,Languages,SEO,Catalogue,3D|الدفع,الحجز,واتساب,نموذج,حساب,لوحة,لغات,SEO,كتالوج,3D').split(',').forEach((x,i)=>$('.features').insertAdjacentHTML('beforeend','<label><input type="checkbox" name="extra" value="'+i+'"> '+x+'</label>'))
 function estimate(){
  let base=f.elements.objective.selectedIndex===0?c.prices[Number(f.elements.pages.value)>1?1:0]:null
@@ -53,13 +55,13 @@ f.onsubmit=async e=>{
  for(let k of ['name','company','phone','email','sector','objective','budget','deadline'])data[k]=d.get(k).trim()
  if(d.get('trap')||Object.values(data).some(x=>!x)||d.get('description').trim().length<15||data.phone.replace(/\D/g,'').length<9){status.textContent=T('Vérifiez les champs.|Check all fields.|راجع البيانات.');return}
  const utm=consent?Object.fromEntries([...params].filter(([k])=>k.startsWith('utm_'))):{}
- data.description=[d.get('description'),d.get('city'),d.get('web'),d.get('logo'),params.get('topic'),d.get('pages')+' p.',...all('.features input:checked').map(x=>x.parentElement.textContent),JSON.stringify(utm)].filter(Boolean).join(' / ').slice(0,1500)
+ data.description=[d.get('request'),d.get('description'),d.get('city'),d.get('web'),d.get('logo'),params.get('topic'),d.get('pages')+' p.',...all('.features input:checked').map(x=>x.parentElement.textContent),JSON.stringify(utm)].filter(Boolean).join(' / ').slice(0,1500)
  data.source='webora-studio';data.consent=true
  if(!c.live){status.textContent=T('Aperçu validé. Aucune donnée envoyée.|Preview validated. No data sent.|تم التحقق دون إرسال.');return}
  busy=btn.disabled=true;status.textContent='…'
  try{let r=await fetch(c.api+'/rest/v1/maquette_requests',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(data)})
  if(!r.ok)throw Error()
- track('generate_lead');status.textContent=T('Demande enregistrée.|Request saved.|تم تسجيل الطلب.');fields[5].hidden=btn.hidden=$('#back').hidden=true;f.reset()
+ track('generate_lead');track(['mockup_sent','quote_sent','audit_sent'][f.elements.request.selectedIndex]);status.textContent=T('Demande enregistrée.|Request saved.|تم تسجيل الطلب.');fields[5].hidden=btn.hidden=$('#back').hidden=true;f.reset()
  }catch{status.textContent=T('Enregistrement non confirmé. Réessayez ou contactez-nous.|Save unconfirmed. Retry or contact us.|لم يتأكد التسجيل. حاول مجددا.');busy=btn.disabled=false}
 }
 $('#speed').onsubmit=async e=>{
