@@ -1,4 +1,5 @@
 from pathlib import Path
+from showcase import gallery,related as example_block
 import re,json,base64,shutil,html,io
 from PIL import Image
 from datetime import date
@@ -46,6 +47,7 @@ for L,lang in enumerate(langs):
   idx=0 if slug=='caribi-group' else len(projects)
   for seq,value in zip([projects,paths,images,cats,cases],[name,slug,image,category,'|'.join(copy)]):seq.insert(idx,value)
  for i,name in enumerate(projects):data['projet-'+paths[i]]=(4,name,tr(cases[i]))
+ examples={row[0]:(row[1].split(','),row[2+L]) for row in read('examples')}
  for key in ['']+list(data):
   route=loc(key,L);pre='../'*route.count('/')
   home=pre+loc('',L)+'index.html'
@@ -62,7 +64,7 @@ for L,lang in enumerate(langs):
   typ='WebPage'
   if not key:
    body=t(Path('home.tpl').read_text())
-   for j in range(5):body=body.replace('%G'+str(j),listing(j))
+   for j in range(5):body=body.replace('%G'+str(j),gallery(j,data,examples,paths,projects,img,link,tr,lang) if j in [0,2] else listing(j))
    cards=''
    for j,name in enumerate(projects):
     cat=cats[j]; fit='photo' if j in (6,7,8) else 'full' if j in (10,11,12) else ''
@@ -74,6 +76,7 @@ for L,lang in enumerate(langs):
    typ=['Service','Service','Article','Service','CreativeWork'][g]
    title=html.escape(title);desc=html.escape(desc)
    j=(paths.index(key[7:]) if g==4 else 2 if 'dent' in key or 'medec' in key else 3 if 'crm' in key else 1 if 'immo' in key else 0)
+   if key in examples:j=paths.index(examples[key][0][0])
    extra=''
    if g==4:
     extra='<button id="device">'+tr('Cadre mobile / bureau|Mobile / desktop frame|إطار الهاتف أو الحاسوب')+'</button>'
@@ -83,6 +86,7 @@ for L,lang in enumerate(langs):
     if j in [0,1,4,5,6,8,9,10]:
      demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==10 else '')
      extra+=f' <a target="_blank" rel="noopener" href="{demo}">'+tr('Voir le site|Visit site|زيارة الموقع')+' ↗</a>'
+   elif g==0:extra=''
    elif g!=2:extra=tr('Exemple de démonstration|Demo example|نموذج توضيحي')+' · '+link('projet-'+paths[j],projects[j])
    else:extra=link(['site-vitrine','developpement','boutique-en-ligne','seo','landing-page','creation-site-web-dentiste-maroc','creation-site-web-immobilier-maroc','boutique-en-ligne','seo','geo','publicite','crm'][list(data).index(key)-26],tr('Service associé|Related service|خدمة ذات صلة')+' ↗')
    if g==2:
@@ -95,6 +99,7 @@ for L,lang in enumerate(langs):
     prep=tr('Indiquez le nombre de pages, les langues et un exemple de parcours à reproduire. Précisez si vous gérez déjà votre domaine.|Share the page count, languages, example journey and domain ownership.|حدد الصفحات واللغات ومثال المسار وملكية النطاق.')
     if g==3:prep=tr('Précisez la zone réellement desservie, les frais de déplacement et les horaires. Cet exemple décrit un service possible à distance et ne signale aucune agence locale.|Specify service area, travel fees and hours. This remote service example does not indicate a local office.|حدد المنطقة والتكاليف والأوقات. المثال لخدمة عن بعد ولا يشير إلى مكتب محلي.')
     extra+='<h2>'+question+'</h2><p>'+prep+'</p>'+link(list(data)[related],data[list(data)[related]][1]+' ↗')
+   if key in examples:extra+=example_block(key,examples,paths,projects,img,link,tr)
    body=f'<section class="detail"><a href="{home}">{brand}</a> / {groups[g]}<h1>{title}</h1><p class="lead">{desc}</p><a class="btn" href="{home}?topic={key}#contact">{cta} ↗</a><figure><img src="{img(j)}" alt="{projects[j]}"></figure><div class="reading">{extra}</div><h2>FAQ</h2>'+faq(0)+faq([5,4,10,1,6][g])+f'<h2>{groups[g]}</h2><div class="grid">'+listing(g)+'</div></section>'
   body+=t(Path('callback.tpl').read_text())
   url=site+route;urls.append(url)
