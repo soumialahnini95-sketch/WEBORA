@@ -9,19 +9,19 @@ for file in d.rglob('index.html'):
  def rewrite(m):
   a,u=m.groups()
   if u.startswith(('https:','tel:','#')):return m[0]
-  if u.endswith('style.css') or u=='app.js' or u.endswith('/app.js'):return m[0]
+  if u.endswith('style.css') or u.endswith('callback.js') or u=='app.js' or u.endswith('/app.js'):return m[0]
   if 'assets/' in u:return a+'="@@'+u.split('/')[-1]+'@@"'
   q=urlsplit(u);dest=(file.parent/q.path).resolve().relative_to(d).as_posix()
   return 'data-route="'+dest+('" data-query="'+q.query if q.query else '')+'" href="#'+q.fragment+'"'
  s=re.sub('(href|src)="([^"]+)"',rewrite,file.read_text())
- s=re.sub('<script src="[^"]*app.js"></script>','',s)
+ s=re.sub('<script src="[^"]*(?:app|callback).js"></script>','',s)
  s=re.sub('<link rel="stylesheet"[^>]+>','',s)
  data[file.relative_to(d).as_posix()]=s
 css=Path('style.css').read_text()
 for p in (d/'assets').glob('*.ttf'):css=css.replace('assets/'+p.name,'data:font/ttf;base64,'+encode(p))
 def js(x):return json.dumps(x,ensure_ascii=False).replace('<','\\u003c')
 Path('../Webora_Apercu.html').write_text("""<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webora Agency • Aperçu</title><style>body{margin:0}iframe{border:none;width:100%;height:100dvh;display:block}</style><iframe title="Webora"></iframe><script>
-const pages="""+js(data)+""",css="""+js(css)+""",assets="""+js({p.name:encode(p) for p in (d/'assets').glob('*.webp')})+""",app="""+js(Path('app.js').read_text())+""";
+const pages="""+js(data)+""",css="""+js(css)+""",assets="""+js({p.name:encode(p) for p in (d/'assets').glob('*.webp')})+""",app="""+js(Path('app.js').read_text()+';'+Path('callback.js').read_text())+""";
 const frame=document.querySelector('iframe')
 function display(){
  let [path,anchor]=location.hash.slice(1).split('~');if(!Object.hasOwn(pages,path))path='index.html'

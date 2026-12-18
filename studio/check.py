@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 os.chdir(Path(__file__).parent)
 d=Path('dist').resolve()
 pages=list(d.rglob('index.html'))
-assert len(pages)==180
+assert len(pages)==204
 ids={}
 links=[]
 canonical=set()
@@ -30,11 +30,11 @@ for p in pages:
   assert len(doc.xpath('//fieldset'))==6
   assert re.fullmatch(doc.xpath('//input[@name="phone"]/@pattern')[0],'+212669026210')
   assert len(doc.xpath('//form[@id="lead"]//select[@name="sector"]/option'))==17
-  assert len(doc.xpath('//article[@data-cat]'))==6
+  assert len(doc.xpath('//article[@data-cat]'))==14
 for p,h in links:
  if h:assert h in ids[p],(p,h)
 assert canonical==set(etree.parse(str(d/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()'))
-for f in ['app.js','admin.js']:subprocess.run(['node','--check',f],check=True)
+for f in ['app.js','admin.js','callback.js']:subprocess.run(['node','--check',f],check=True)
 s=Path('../Webora_Apercu.html').read_text()
 js=s.split('<script>',1)[1].rsplit('</script>',1)[0]
 subprocess.run(['node','--check'],input=js,text=True,check=True)

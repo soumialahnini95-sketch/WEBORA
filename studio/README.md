@@ -45,3 +45,9 @@ Le bouton de mesure en pied de page propose un consentement explicite. Vérifier
 2. Après accord de publication, basculer live à true dans une copie de travail, reconstruire et refaire les contrôles. Ce réglage active les appels et l’indexation. Garder les pages trop courtes hors de l’index jusqu’à enrichissement éditorial.
 3. Préparer un artefact Pages qui contient le contenu de dist à sa racine ainsi que les anciennes pages et ressources nécessaires. Préserver la branche main et sauvegarder le dernier déploiement. Ne pas remplacer la production sans revue.
 4. Dans GitHub Pages, conserver le domaine weboraagency.online et son fichier CNAME. Contrôler HTTPS et les URL publiques avant de soumettre sitemap.xml dans Search Console. Si un incident apparaît, rétablir l’artefact précédent.
+
+## Portfolio et rappel gratuit
+
+Les huit nouvelles fiches sont dans projects.txt et leurs visuels dans assets. Les projets couture_by_l, Crafts Bois et Moskva City montrent une photo extraite du projet. Bricolink et Hanna Events proviennent du portfolio de WEBORA. Les liens GitHub pointent vers les dépôts publics. La disponibilité des sites externes GitHub Pages reste à vérifier.
+
+Le bouton de rappel ouvre un formulaire sur chaque page. En mode live, les demandes sont enregistrées dans maquette_requests avec la source webora-callback-fr, -en ou -ar. Le créneau correspond à l’heure marocaine et dépend de la disponibilité de l’équipe. Le rappel est effectué manuellement. L’événement callback_requested suit la confirmation. Lancer node test-callback.cjs pour les tests simulés.

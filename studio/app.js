@@ -16,7 +16,7 @@ const scene=$('.scene'),projects=all('.deck article')
 let index=0
 function show(d){
  index=(index+d+projects.length)%projects.length;let item=projects[index]
- $('#project').textContent='0'+(index+1)+'　/　'+item.querySelector('h3').textContent
+ $('#project').textContent=String(index+1).padStart(2,'0')+'　/　'+item.querySelector('h3').textContent
  all('.display').forEach(x=>{x.src=item.querySelector('img').src;x.alt=item.querySelector('h3').textContent})
 }
 $('#prev').onclick=()=>show(-1);$('#next').onclick=()=>show(1)
@@ -80,4 +80,15 @@ if($('#sector')){
  if(topic){const s=all('#about details')[0].querySelectorAll('a');[...s].forEach((el,i)=>{if(el.href.includes('/'+topic+'/'))$('#lead').elements.sector.selectedIndex=i})}
  const deck=$('.deck')
  for(const d of [-1,1]){let b=document.createElement('button');b.textContent=d===1?'→':'←';b.onclick=()=>deck.scrollBy({left:d*deck.clientWidth*.7,behavior:motion?'smooth':'instant'});$('.filters').append(b)}
+}
+if($('#lead')){
+ const toggle=$('#expandProjects'),list=$('.deck')
+ toggle.onclick=()=>{
+ const expanded=list.classList.toggle('allProjects')
+ toggle.setAttribute('aria-expanded',expanded)
+ toggle.textContent=expanded?T('Revenir au carrousel|Back to carousel|العودة للعرض المتحرك'):T('Voir les 14 projets|See all 14 projects|عرض المشاريع الـ14')
+ all('.filters button:not([data-filter])').forEach(b=>b.hidden=expanded)
+ if(expanded)$('[data-filter=""]').click()
+ $('#work').scrollIntoView()
+ }
 }
