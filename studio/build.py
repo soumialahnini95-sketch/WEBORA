@@ -15,7 +15,7 @@ assets=Path('assets');assets.mkdir(exist_ok=True)
 if Path('../black-friday/index.html').exists():
  imgs=re.findall('data:image/jpeg;base64,([A-Za-z0-9+/=]+)',Path('../black-friday/index.html').read_text())
  for i in [0,2,3]:(assets/f'{i}.jpg').write_bytes(base64.b64decode(imgs[i]))
- for f in ['webora-symbol','portfolio/al-akaria-transactions','portfolio/dar-and-stay','portfolio/le-relais-immobilier']:shutil.copy('../assets/'+f+'.webp',assets)
+ for f in ['webora-symbol','portfolio/al-akaria-transactions','portfolio/le-relais-immobilier']:shutil.copy('../assets/'+f+'.webp',assets)
 for i in [0,2,3]:
  im=Image.open(assets/f'{i}.jpg');im.thumbnail((1440,900));im.save(assets/f'{i}.webp',quality=89)
 shutil.copytree(assets,out/'assets',dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.jpg'))
@@ -37,13 +37,14 @@ for L,lang in enumerate(langs):
   title=r[1+L] if g!=3 else r[2 if L==2 else 1]
   if g in [1,3]:title=tr('Création de site web · |Web design · |تصميم مواقع · ')+title
   data[k]=(g,title,r[-3+L])
- projects=['Dar & Stay','DreamHouse','Dr Anas Laasry','Prospecta CRM','Al Akaria','Le Relais']
- images=['dar-and-stay','0','2','3','al-akaria-transactions','le-relais-immobilier']
- paths=['dar-and-stay','dreamhouse','cabinet-dentaire-laasry','crmprospecta','alakaria-','le-relais-de-l-immobilier']
- cases=['Comparer les séjours et accéder à la réservation depuis la page d’accueil.|Compare stays and open booking from the homepage.|قارن الإقامات واحجز من الصفحة الرئيسية.','Passer de la sélection de biens à la demande de visite sans perdre la référence.|Keep the listing ID from search to viewing request.|احفظ مرجع العقار عند طلب الزيارة.','Réunir les soins, le plan du cabinet et la prise de rendez-vous sur mobile.|Connect treatment information, directions and mobile appointments.|اجمع الخدمات والعنوان وحجز الموعد.','Retrouver les demandes et organiser les relances commerciales.|Find enquiries and organise follow-ups.|نظم الطلبات ومتابعة العملاء.','Explorer les annonces puis accéder au détail du bien.|Browse listings and open property details.|تصفح الإعلانات وتفاصيل العقار.','Découvrir les services immobiliers et contacter un conseiller.|Explore property services and reach an adviser.|اكتشف الخدمات وتواصل مع مستشار.']
- cats=['stay','immo','care','crm','immo','immo']
+ projects=['DreamHouse','Dr Anas Laasry','Prospecta CRM','Al Akaria','Le Relais']
+ images=['0','2','3','al-akaria-transactions','le-relais-immobilier']
+ paths=['dreamhouse','cabinet-dentaire-laasry','crmprospecta','alakaria-','le-relais-de-l-immobilier']
+ cases=['Passer de la sélection de biens à la demande de visite sans perdre la référence.|Keep the listing ID from search to viewing request.|احفظ مرجع العقار عند طلب الزيارة.','Réunir les soins, le plan du cabinet et la prise de rendez-vous sur mobile.|Connect treatment information, directions and mobile appointments.|اجمع الخدمات والعنوان وحجز الموعد.','Retrouver les demandes et organiser les relances commerciales.|Find enquiries and organise follow-ups.|نظم الطلبات ومتابعة العملاء.','Explorer les annonces puis accéder au détail du bien.|Browse listings and open property details.|تصفح الإعلانات وتفاصيل العقار.','Découvrir les services immobiliers et contacter un conseiller.|Explore property services and reach an adviser.|اكتشف الخدمات وتواصل مع مستشار.']
+ cats=['immo','care','crm','immo','immo']
  for slug,image,category,name,*copy in read('projects'):
-  projects.append(name);paths.append(slug);images.append(image);cats.append(category);cases.append('|'.join(copy))
+  idx=0 if slug=='caribi-group' else len(projects)
+  for seq,value in zip([projects,paths,images,cats,cases],[name,slug,image,category,'|'.join(copy)]):seq.insert(idx,value)
  for i,name in enumerate(projects):data['projet-'+paths[i]]=(4,name,tr(cases[i]))
  for key in ['']+list(data):
   route=loc(key,L);pre='../'*route.count('/')
@@ -64,7 +65,7 @@ for L,lang in enumerate(langs):
    for j in range(5):body=body.replace('%G'+str(j),listing(j))
    cards=''
    for j,name in enumerate(projects):
-    cat=cats[j]; fit='photo' if j in (7,8,9) else 'full' if j in (11,12,13) else ''
+    cat=cats[j]; fit='photo' if j in (6,7,8) else 'full' if j in (10,11,12) else ''
     cards+=f'<article data-cat="{cat}"><img class="{fit}" loading="lazy" src="{img(j)}" alt="{name}"><h3>{name}</h3><p>{tr(cases[j])}</p>'+link('projet-'+paths[j],tr('Découvrir le projet|Explore project|اكتشف المشروع')+' ↗')+'</article>'
    for a,b in {'%CARDS':cards,'%FAQ':''.join(map(faq,range(len(F)))),'%IMG':img(0),'%P0':str(cfg['prices'][0]),'%P1':str(cfg['prices'][1]),'%IND':''.join('<option>'+v[1].split(' · ')[-1]+'</option>' for v in data.values() if v[0]==1)}.items():body=body.replace(a,b)
   else:
@@ -76,11 +77,11 @@ for L,lang in enumerate(langs):
    extra=''
    if g==4:
     extra='<button id="device">'+tr('Cadre mobile / bureau|Mobile / desktop frame|إطار الهاتف أو الحاسوب')+'</button>'
-    if j<12:
+    if j<11:
      source='https://github.com/soumialahnini95-sketch/'+paths[j]
      extra+=f' <a target="_blank" rel="noopener" href="{source}">GitHub ↗</a>'
-    if j in [0,1,4,5,6,7,9,10,11]:
-     demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==11 else '')
+    if j in [0,1,4,5,6,8,9,10]:
+     demo='https://soumialahnini95-sketch.github.io/'+paths[j]+'/'+('docs/' if j==10 else '')
      extra+=f' <a target="_blank" rel="noopener" href="{demo}">'+tr('Voir le site|Visit site|زيارة الموقع')+' ↗</a>'
    elif g!=2:extra=tr('Exemple de démonstration|Demo example|نموذج توضيحي')+' · '+link('projet-'+paths[j],projects[j])
    else:extra=link(['site-vitrine','developpement','boutique-en-ligne','seo','landing-page','creation-site-web-dentiste-maroc','creation-site-web-immobilier-maroc','boutique-en-ligne','seo','geo','publicite','crm'][list(data).index(key)-26],tr('Service associé|Related service|خدمة ذات صلة')+' ↗')
@@ -102,7 +103,7 @@ for L,lang in enumerate(langs):
   else:schema['@graph'].append({'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q[L],'acceptedAnswer':{'@type':'Answer','text':q[L+3]}} for q in F]})
   alts=''.join(f'<link rel="alternate" hreflang="{x}" href="{site+loc(key,j)}">' for j,x in enumerate(langs))
   footer=f'<footer><b>Webora Agency · Casablanca</b><a href="tel:+{cfg["phone"]}">+212 669 026 210</a><a href="https://wa.me/{cfg["phone"]}">WhatsApp ↗</a><button id="privacy">'+tr('Mesure d’audience|Analytics|قياس الزيارات')+'</button></footer>'
-  doc=f"""<!doctype html><html lang="{lang}" dir="{'rtl' if L==2 else 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Webora Agency</title><meta name="description" content="{desc}"><meta name="robots" content="{'index,follow' if cfg['live'] else 'noindex,nofollow'}"><link rel="canonical" href="{url}">{alts}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}assets/dar-and-stay.webp"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{pre}style.css"><script type="application/ld+json">{json.dumps(schema).replace('<','&lt;')}</script><body>{header}<main>{body}</main>{footer}<script id="cfg" type="application/json">{json.dumps({k:v for k,v in cfg.items() if k!='overrides'})}</script><script src="{pre}app.js"></script></body></html>"""
+  doc=f"""<!doctype html><html lang="{lang}" dir="{'rtl' if L==2 else 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Webora Agency</title><meta name="description" content="{desc}"><meta name="robots" content="{'index,follow' if cfg['live'] else 'noindex,nofollow'}"><link rel="canonical" href="{url}">{alts}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}assets/caribi.webp"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{pre}style.css"><script type="application/ld+json">{json.dumps(schema).replace('<','&lt;')}</script><body>{header}<main>{body}</main>{footer}<script id="cfg" type="application/json">{json.dumps({k:v for k,v in cfg.items() if k!='overrides'})}</script><script src="{pre}app.js"></script></body></html>"""
   doc=doc.replace('</body>','<script src="'+pre+'callback.js"></script></body>')
   dest=out/route;dest.mkdir(exist_ok=True,parents=True);(dest/'index.html').write_text(doc)
   kw.append((lang,title,url,typ,desc))

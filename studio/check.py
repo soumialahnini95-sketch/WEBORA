@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 os.chdir(Path(__file__).parent)
 d=Path('dist').resolve()
 pages=list(d.rglob('index.html'))
-assert len(pages)==204
+assert len(pages)==201
 ids={}
 links=[]
 canonical=set()
@@ -30,7 +30,7 @@ for p in pages:
   assert len(doc.xpath('//fieldset'))==6
   assert re.fullmatch(doc.xpath('//input[@name="phone"]/@pattern')[0],'+212669026210')
   assert len(doc.xpath('//form[@id="lead"]//select[@name="sector"]/option'))==17
-  assert len(doc.xpath('//article[@data-cat]'))==14
+  assert len(doc.xpath('//article[@data-cat]'))==13
 for p,h in links:
  if h:assert h in ids[p],(p,h)
 assert canonical==set(etree.parse(str(d/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()'))
