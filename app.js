@@ -94,7 +94,7 @@ if($('#lead')){
  toggle.onclick=()=>{
  const expanded=list.classList.toggle('allProjects')
  toggle.setAttribute('aria-expanded',expanded)
- toggle.textContent=expanded?T('Revenir au carrousel|Back to carousel|العودة للعرض المتحرك'):T('Voir les 5 projets|See all 5 projects|عرض المشاريع الـ5')
+ toggle.textContent=expanded?T('Revenir au carrousel|Back to carousel|العودة للعرض المتحرك'):T('Voir les 6 projets|See all 6 projects|عرض المشاريع الـ6')
  all('.filters button:not([data-filter])').forEach(b=>b.hidden=expanded)
  if(expanded)$('[data-filter=""]').click()
  $('#work').scrollIntoView()

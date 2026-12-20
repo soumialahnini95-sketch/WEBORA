@@ -10,7 +10,7 @@ if($('#brief')){
  all('a[href$="#contact"]:not(.plan):not(#askAudit)').forEach(b=>b.addEventListener('click',()=>mode(false)))
  const topic=params.get('topic')||''
  const list=all('#about details:first-of-type a')
- const projectTopics={'projet-caribi-group':0,'projet-cabinet-dentaire-laasry':1,'projet-zayna':7,'projet-mohamiconnect':11,'projet-crmprospecta':16}
+ const projectTopics={'projet-craftsbois-by-filali':16,'projet-caribi-group':0,'projet-cabinet-dentaire-laasry':1,'projet-zayna':7,'projet-mohamiconnect':11,'projet-crmprospecta':16}
  const selected=projectTopics[topic]??list.findIndex(a=>(a.dataset.route||a.getAttribute('href')).split('/').includes(topic))
  if(topic&&selected>=0){quick.elements.sector.selectedIndex=selected+1;lead.elements.sector.selectedIndex=selected}
  quick.elements.sector.onchange=()=>{if(quick.elements.sector.selectedIndex>0)lead.elements.sector.selectedIndex=quick.elements.sector.selectedIndex-1}

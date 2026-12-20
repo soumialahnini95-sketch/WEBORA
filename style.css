@@ -43,3 +43,15 @@ dialog{max-width:min(92vw,475px);max-height:90dvh;padding:30px;border:0;border-r
 [dir=rtl] .pitch .big,[dir=rtl] .pitch .big em{letter-spacing:normal;line-height:1.3}
 @media(max-width:950px){.process,.proof,.answer{grid-template-columns:1fr}.answer .btn{justify-self:start}.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stages button{gap:9px}.stages span{font-size:17px}.routeChoice{grid-template-columns:1fr;gap:0}.scene{min-height:425px;align-self:center;width:100%}.tools{grid-template-columns:1fr;gap:0}}
 @media(max-width:780px){.pitch .big{font-size:clamp(39px,10.7vw,60px)}.pitch .actions>a:last-child{display:none}.pitch .actions .btn,.pitch .actions button{padding:14px 12px;font-size:12px}.scene{min-height:auto}.studioNote{grid-template-columns:1fr}.monogram{width:72px;font-size:32px}.drawing{min-height:270px;padding:18px}.stages button{display:block;padding:10px}.stages b{display:block;font-size:16px;margin-bottom:5px}.stages small{font-size:12px}.plans article.pick{transform:none}.proof h2{margin-bottom:0}.hero .actions{margin-bottom:12px}.pitch .actions button{flex-grow:1}.pitch .actions .btn{flex-grow:1;text-align:center}.drawing .done{font-size:12px}.process{gap:15px}}
+
+#services .featureGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#services .feature>a{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:9px 20px;padding:clamp(20px,2vw,32px);align-items:start;text-align:start}
+#services .serviceIcon{grid-row:1/4;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#e2f2e8;color:#05614c}
+#services .feature:nth-child(4n+2) .serviceIcon,#services .feature:nth-child(4n+3) .serviceIcon{background:#f8eedb;color:#875816}
+#services .feature h3{margin:2px 0;font-size:clamp(21px,1.65vw,27px)}
+#services .feature p{margin:0 0 8px;line-height:1.55}
+#services .feature :is(h3,p,b){grid-column:2}
+#services .feature:is(:hover,:focus-within){border-color:#40856f;box-shadow:0 9px 24px #0c443710}
+#services .feature:is(:hover,:focus-within) .serviceIcon{color:white;background:#07644e}
+@media(max-width:850px){#services .featureGrid{grid-template-columns:1fr}}
+@media(max-width:540px){#services .feature>a{gap:14px;align-items:center}#services .serviceIcon{grid-row:1;width:46px;height:46px;border-radius:14px}#services .feature :is(p,b){grid-column:1/-1}#services .feature p{margin:0}}
