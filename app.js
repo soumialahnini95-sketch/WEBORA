@@ -17,7 +17,7 @@ let index=0
 function show(d){
  index=(index+d+projects.length)%projects.length;let item=projects[index]
  $('#project').textContent=String(index+1).padStart(2,'0')+'　/　'+item.querySelector('h3').textContent
- all('.display').forEach(x=>{x.src=item.querySelector('img').src;x.alt=item.querySelector('h3').textContent;if(motion)x.animate([{opacity:.25},{opacity:1}],{duration:440})})
+ all('.display').forEach(x=>{const photo=item.querySelector('img');x.srcset=photo.srcset||'';x.src=photo.src;x.alt=item.querySelector('h3').textContent;if(motion)x.animate([{opacity:.25},{opacity:1}],{duration:440})})
 }
 $('#prev').onclick=()=>show(-1);$('#next').onclick=()=>show(1)
 if(motion){
