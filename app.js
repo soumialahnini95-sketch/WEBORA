@@ -82,7 +82,7 @@ $('#speed').onsubmit=async e=>{
 }
 if($('#sector')){
  const sector=$('#sector'),prev=sector.onchange
- sector.onchange=()=>{prev();const i=sector.selectedIndex;const card=[0,1,1,4,3,3,2,3,1,4,0,5,2,2,0,3][i];$('.new').style.backgroundImage='linear-gradient(95deg,#102e27ee,#10292166),url("'+$('.deck').children[card].querySelector('img').src+'")'}
+ sector.onchange=()=>{prev();const i=sector.selectedIndex;const card=[0,1,1,3,3,3,2,3,1,3,0,4,2,2,0,3][i];$('.new').style.backgroundImage='linear-gradient(95deg,#102e27ee,#10292166),url("'+$('.deck').children[card].querySelector('img').src+'")'}
  sector.onchange()
  const topic=new URLSearchParams(location.search||document.body?.dataset?.query||'').get('topic')
 
@@ -94,7 +94,7 @@ if($('#lead')){
  toggle.onclick=()=>{
  const expanded=list.classList.toggle('allProjects')
  toggle.setAttribute('aria-expanded',expanded)
- toggle.textContent=expanded?T('Revenir au carrousel|Back to carousel|العودة للعرض المتحرك'):T('Voir les 6 projets|See all 6 projects|عرض المشاريع الـ6')
+ toggle.textContent=expanded?T('Revenir au carrousel|Back to carousel|العودة للعرض المتحرك'):T('Voir les 5 projets|See all 5 projects|عرض المشاريع الـ5')
  all('.filters button:not([data-filter])').forEach(b=>b.hidden=expanded)
  if(expanded)$('[data-filter=""]').click()
  $('#work').scrollIntoView()
