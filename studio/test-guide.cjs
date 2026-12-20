@@ -8,7 +8,7 @@ for(const lang of [0,1,2]){
  let picked
  $('#lead').elements={objective:create(),pages:create()};$('#lead').dispatchEvent=()=>{};$('.drawing').dataset={}
  const all=s=>({'#advisor':[{}],'.features input':flags,'.plan':plans,'.stages button':steps}[s]||[])
- vm.runInNewContext(source.slice(source.indexOf('function recommend')),{$,all,T:s=>s.split('|')[lang],Event,c:{prices:[999,2900]}})
+ vm.runInNewContext(source.slice(source.indexOf('function recommend')),{$,all,T:s=>s.split('|')[lang],Event,c:{prices:[499,2900]}})
  for(let a=0;a<3;a++)for(let b=0;b<2;b++)for(let d=0;d<3;d++){
  $('#goal').selectedIndex=a;$('#extent').selectedIndex=b;$('#feature').selectedIndex=d;$('#applyPlan').onclick({preventDefault(){}})
  const expected=a||d===1?2:b||d===2?1:0

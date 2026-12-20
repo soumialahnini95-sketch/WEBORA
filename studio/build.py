@@ -113,7 +113,7 @@ for L,lang in enumerate(langs):
     movie=f'<figure class="tour"><video controls muted playsinline preload="none" poster="{img(j)}" src="{pre}assets/tour-{images[j]}.mp4" aria-label="{projects[j]}"></video><figcaption>'+tr('Visite vidéo à partir des captures du projet · sans son|Silent video tour made from project screenshots|عرض صامت من صور المشروع')+'</figcaption></figure>'
     body=re.sub('<figure>.*?</figure>',lambda _:movie,body)
   body+=t(Path('callback.tpl').read_text())
-  if not key:body=body.replace('999 DH',str(cfg['prices'][0])+' DH').replace('2900 DH',str(cfg['prices'][1])+' DH')
+  body=body.replace('%P0',str(cfg['prices'][0])).replace('2900 DH',str(cfg['prices'][1])+' DH')
   url=site+route;urls.append(url)
   schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','name':brand,'url':site,'telephone':'+'+cfg['phone']},{'@type':'WebSite','url':site,'name':brand},{'@type':typ,'name':title,'description':desc,'url':url,'inLanguage':lang,'headline':title} if typ=='Article' else {'@type':typ,'name':title,'description':desc,'url':url}]}
   if key:schema['@graph'].append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':brand,'item':site+loc('',L)},{'@type':'ListItem','position':2,'name':title,'item':url}]})

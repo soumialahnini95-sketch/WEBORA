@@ -10,7 +10,7 @@ async function scenario(lang,live,code){
  const sandbox={document:{documentElement:{lang},querySelector:$,querySelectorAll:k=>k==='fieldset'?fields:k==='.deck article'?cards:[],createElement:create},FormData:class{get(k){return values[k]}getAll(){return[]}},matchMedia:()=>({matches:true}),location:{search:''},URLSearchParams,IntersectionObserver:class{observe(){}},fetch:async(url,options)=>{calls.push(JSON.parse(options.body));return {ok:code===201}}}
  vm.runInNewContext(fs.readFileSync('app.js','utf8'),sandbox)
  const next=()=>f.onsubmit({preventDefault(){}})
- assert.match($('#estimate').textContent,/999/)
+ assert.match($('#estimate').textContent,/499/)
  await next();$('#back').onclick();assert.equal(fields[0].hidden,false)
  f.elements.pages.value=3;f.oninput();assert.match($('#estimate').textContent,/2900/)
  f.elements.objective.selectedIndex=1;f.oninput();assert.doesNotMatch($('#estimate').textContent,/2900/)
