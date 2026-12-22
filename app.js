@@ -89,7 +89,7 @@ if($('#sector')){
  const deck=$('.deck')
  const filters=$('.filters'),rtl=getComputedStyle(deck).direction==='rtl'
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let paused=reduced.matches,visible=false,hover=false,touch=false,timer
+ let paused=reduced.matches,visible=false,firstView=true,hover=false,touch=false,timer
  const controls=[]
  function control(label,icon,action){
    const b=document.createElement('button')
@@ -109,7 +109,7 @@ if($('#sector')){
  function schedule(){
    clearTimeout(timer)
    if(!visible||paused||hover||touch||document.hidden||deck.contains(document.activeElement)||deck.classList.contains('allProjects')||deck.scrollWidth<=deck.clientWidth+2)return
-   timer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))advance(1);schedule()},4500)
+   timer=setTimeout(()=>{if(!document.querySelector('dialog[open]')){firstView=false;advance(1)}schedule()},firstView?850:2500)
  }
  control(T('Projet précédent|Previous project|المشروع السابق'),rtl?'→':'←',()=>{advance(-1);schedule()})
  const play=control('','',()=>{paused=!paused;refresh()})
@@ -120,11 +120,11 @@ if($('#sector')){
    controls.forEach(b=>b.hidden=deck.classList.contains('allProjects')||deck.scrollWidth<=deck.clientWidth+2)
    schedule()
  }
- deck.addEventListener('pointerenter',e=>{hover=e.pointerType==='mouse';schedule()})
+ deck.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!hover){hover=true;schedule()}})
  deck.addEventListener('pointerleave',()=>{hover=false;schedule()})
  deck.addEventListener('pointerdown',()=>{touch=true;schedule()})
  for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,()=>{if(touch){touch=false;schedule()}})
- deck.addEventListener('scroll',schedule,{passive:true})
+ deck.addEventListener('wheel',schedule,{passive:true})
  deck.addEventListener('focusin',schedule)
  deck.addEventListener('focusout',()=>queueMicrotask(schedule))
  document.addEventListener('visibilitychange',schedule)
@@ -133,7 +133,7 @@ if($('#sector')){
  $('#expandProjects').addEventListener('click',()=>queueMicrotask(refresh))
  reduced.addEventListener('change',()=>{paused=reduced.matches;refresh()})
  refresh()
- new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.25;schedule()},{threshold:[0,.25]}).observe(deck)
+ new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.35;if(!visible)firstView=true;schedule()},{threshold:[0,.35]}).observe(deck)
 }
 if($('#lead')){
  const toggle=$('#expandProjects'),list=$('.deck')
