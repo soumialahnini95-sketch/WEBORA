@@ -87,7 +87,53 @@ if($('#sector')){
  const topic=new URLSearchParams(location.search||document.body?.dataset?.query||'').get('topic')
 
  const deck=$('.deck')
- for(const d of [-1,1]){let b=document.createElement('button');b.textContent=d===1?'→':'←';b.onclick=()=>deck.scrollBy({left:d*deck.clientWidth*.7,behavior:motion?'smooth':'instant'});$('.filters').append(b)}
+ const filters=$('.filters'),rtl=getComputedStyle(deck).direction==='rtl'
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let paused=reduced.matches,visible=false,hover=false,touch=false,timer
+ const controls=[]
+ function control(label,icon,action){
+   const b=document.createElement('button')
+   b.type='button';b.textContent=icon;b.setAttribute('aria-label',label)
+   b.onclick=action;filters.append(b);controls.push(b);return b
+ }
+ function advance(dir){
+   const max=deck.scrollWidth-deck.clientWidth
+   const pos=Math.abs(deck.scrollLeft)
+   const cards=all(".deck article").filter(p=>!p.hidden)
+   if(max<2||cards.length<2)return
+   const start=cards[0].getBoundingClientRect().left
+   const stops=cards.map(p=>Math.min(max,Math.abs(p.getBoundingClientRect().left-start)))
+   const next=dir>0?(stops.find(x=>x>pos+3)??0):(stops.reverse().find(x=>x<pos-3)??max)
+   deck.scrollTo({left:rtl?-next:next,behavior:reduced.matches?'instant':'smooth'})
+ }
+ function schedule(){
+   clearTimeout(timer)
+   if(!visible||paused||hover||touch||document.hidden||deck.contains(document.activeElement)||deck.classList.contains('allProjects')||deck.scrollWidth<=deck.clientWidth+2)return
+   timer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))advance(1);schedule()},4500)
+ }
+ control(T('Projet précédent|Previous project|المشروع السابق'),rtl?'→':'←',()=>{advance(-1);schedule()})
+ const play=control('','',()=>{paused=!paused;refresh()})
+ control(T('Projet suivant|Next project|المشروع التالي'),rtl?'←':'→',()=>{advance(1);schedule()})
+ function refresh(){
+   play.textContent=paused?T('Lecture|Play|تشغيل'):T('Pause|Pause|إيقاف مؤقت')
+   play.setAttribute('aria-label',play.textContent+' · '+T('Défilement automatique|Autoplay|التمرير التلقائي'))
+   controls.forEach(b=>b.hidden=deck.classList.contains('allProjects')||deck.scrollWidth<=deck.clientWidth+2)
+   schedule()
+ }
+ deck.addEventListener('pointerenter',e=>{hover=e.pointerType==='mouse';schedule()})
+ deck.addEventListener('pointerleave',()=>{hover=false;schedule()})
+ deck.addEventListener('pointerdown',()=>{touch=true;schedule()})
+ for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,()=>{if(touch){touch=false;schedule()}})
+ deck.addEventListener('scroll',schedule,{passive:true})
+ deck.addEventListener('focusin',schedule)
+ deck.addEventListener('focusout',()=>queueMicrotask(schedule))
+ document.addEventListener('visibilitychange',schedule)
+ window.addEventListener('resize',refresh)
+ filters.addEventListener('click',refresh)
+ $('#expandProjects').addEventListener('click',()=>queueMicrotask(refresh))
+ reduced.addEventListener('change',()=>{paused=reduced.matches;refresh()})
+ refresh()
+ new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.25;schedule()},{threshold:[0,.25]}).observe(deck)
 }
 if($('#lead')){
  const toggle=$('#expandProjects'),list=$('.deck')
